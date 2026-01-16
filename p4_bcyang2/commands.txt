@@ -1,0 +1,25 @@
+SERVER TESTING:
+
+docker compose down server && docker build --no-cache -t p4-server -f Dockerfile.server . && docker compose up -d server
+
+sleep 3 && docker exec p4-server-1 python3 client.py DbToHdfs
+
+docker exec p4-server-1 hdfs dfs -du -h hdfs://nn:9000/hdma-wi-2021.parquet
+
+BLOCKLOCATION TESTING (Use all previous commands):
+
+docker exec p4-server-1 python3 client.py BlockLocations -f /hdma-wi-2021.parquet
+
+CalcAvgLoan TESTING:
+
+docker exec p4-server-1 hdfs dfs -rm -r hdfs://nn:9000/partitions/
+
+docker exec p4-server-1 python3 client.py CalcAvgLoan -c 55001
+
+Analyzer Testing:
+
+docker run --rm \
+  --network=p4_default \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$(pwd)/outputs:/app/outputs" \
+  p4-analyzer

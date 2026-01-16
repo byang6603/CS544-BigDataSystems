@@ -1,0 +1,1 @@
+./analyze.sh: line 15: ollama: command not found

@@ -1,0 +1,27 @@
+# Use the same base image as other HDFS containers for consistency
+FROM p4-hdfs
+
+# Set the working directory in the container
+WORKDIR /app
+
+# Install dependencies for running docker commands within the container
+# This is required because performance_analyzer.py uses 'docker exec'
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        docker.io \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+# Note: subprocess and time are built-in modules, not pip packages
+RUN pip3 install --break-system-packages --no-cache-dir \
+    matplotlib \
+    pandas
+
+# Create outputs directory for saving results
+RUN mkdir -p /app/outputs
+
+# Copy the analyzer script into the container
+COPY performance_analyzer.py .
+
+# Command to run the performance analyzer
+CMD ["python3", "performance_analyzer.py"]

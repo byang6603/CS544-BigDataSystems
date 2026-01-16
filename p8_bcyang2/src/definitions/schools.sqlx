@@ -1,0 +1,11 @@
+config {
+  type: "operations",
+  name: "schools",
+  hasOutput: true
+}
+
+LOAD DATA OVERWRITE `${dataform.projectConfig.defaultDatabase}.p8.schools`
+FROM FILES (
+  format = 'PARQUET',
+  uris = ['gs://cs544-p8-bcyang2/wi-schools-raw.parquet']
+)

@@ -1,0 +1,6 @@
+grpcio
+grpcio-tools
+Flask
+gunicorn
+gevent
+requests # For cache health checks if needed, or simply gRPC connection attempts.

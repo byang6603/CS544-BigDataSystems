@@ -1,0 +1,35 @@
+FROM p4-hdfs
+
+# Install Python 3 and pip
+RUN apt-get update && \
+    apt-get install -y python3 python3-pip && \
+    rm -rf /var/lib/apt/lists/*
+
+# Set Python 3 as the default python
+RUN update-alternatives --install /usr/bin/python python /usr/bin/python3 1
+
+# Set environment variables for PyArrow HDFS connectivity
+ENV ARROW_LIBHDFS_DIR="/usr/local/lib"
+
+# HDFS Environment variables (match the base image)
+ENV HADOOP_HOME=/hadoop-3.3.6
+ENV HADOOP_CONF_DIR=/hadoop-3.3.6/etc/hadoop
+ENV PATH=$PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
+
+# Set the working directory
+WORKDIR /app
+
+# Copy application files
+COPY server.py .
+COPY client.py .
+COPY lender_pb2.py .
+COPY lender_pb2_grpc.py .
+
+# Install Python dependencies
+RUN pip install --break-system-packages grpcio grpcio-tools pymysql pandas pyarrow requests cryptography
+
+# Expose the gRPC port
+EXPOSE 5000
+
+# Command to run the gRPC server
+CMD ["python3", "server.py"]
